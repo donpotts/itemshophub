@@ -15,7 +15,7 @@ A modern e-commerce platform built with Blazor WebAssembly, featuring AI-powered
 - 🛍️ **Complete e-commerce stack:** Products, Services, Shopping Cart, Orders, Payments, User Management
 - 🧱 **Rich catalog system:** Products, Services, Brands, Categories, Features, Tags, Reviews (EF Core + SQLite)
 - 🛡️ **Secure platform:** ASP.NET Core Identity with role-based authorization
-- 🤖 **AI shopping assistant:** GitHub Models (OpenAI-compatible) with intelligent product recommendations
+- 🤖 **AI shopping assistant:** Azure OpenAI (OpenAI-compatible) with intelligent product recommendations
 - 💳 **Payment processing:** Stripe integration for secure transactions
 - 🔄 **Data management:** CSV import/export for bulk operations
 - 🌓 **Modern UX:** Responsive design with dark/light theming and mobile optimization
@@ -67,7 +67,8 @@ cd ItemShopHub
 #### AI Configuration (Optional)
 ```
 dotnet user-secrets init --project ItemShopHub
-dotnet user-secrets set "GitHubAI:ApiKey" "ghp_xxx" --project ItemShopHub
+dotnet user-secrets set "AzureOpenAI:Key" "<your-azure-openai-key>" --project ItemShopHub
+dotnet user-secrets set "AzureOpenAI:Endpoint" "https://<resource>.openai.azure.com/" --project ItemShopHub
 ```
 
 #### Payment Configuration (Optional)
@@ -115,7 +116,7 @@ Visit http://localhost:5000, register an account, and explore the complete e-com
 
 ### AI & Intelligence
 - **Microsoft Semantic Kernel** — AI orchestration framework
-- **GitHub Models** — OpenAI-compatible LLM hosting
+- **Azure OpenAI** — OpenAI-compatible LLM hosting
 - **Custom embedding service** — Product similarity and search
 
 ### Data & Integration
@@ -170,7 +171,7 @@ Visit http://localhost:5000, register an account, and explore the complete e-com
 
 | Feature | Implementation |
 |---------|----------------|
-| Product Chat | Semantic Kernel with GitHub Models for intelligent product assistance |
+| Product Chat | Semantic Kernel with Azure OpenAI for intelligent product assistance |
 | Search Enhancement | Embedding-based product similarity and recommendations |
 | Customer Support | Context-aware responses about products and orders |
 | Fallback Mode | Deterministic responses when AI is unavailable |
@@ -255,10 +256,10 @@ CSV operations available for administrative bulk management:
 
 | Key | Description | Default |
 |-----|-------------|---------|
-| `GitHubAI:ApiKey` | GitHub Models PAT | (empty) → fallback mode |
-| `GitHubAI:Endpoint` | AI service endpoint | `https://models.inference.ai.azure.com` |
-| `GitHubAI:ChatModel` | Chat completion model | `gpt-4o-mini` |
-| `GitHubAI:EmbeddingModel` | Embedding model | `text-embedding-3-small` |
+| `AzureOpenAI:Key` | Azure OpenAI API key | (empty) → fallback mode |
+| `AzureOpenAI:Endpoint` | Azure OpenAI resource endpoint | (empty) → fallback mode |
+| `AzureOpenAI:ChatDeployment` | Chat completion model | `gpt-4o-mini` |
+| `AzureOpenAI:EmbeddingDeployment` | Embedding model | `text-embedding-3-small` |
 | `Stripe:PublishableKey` | Stripe public key | (empty) → payment disabled |
 | `Stripe:SecretKey` | Stripe private key | (empty) → payment disabled |
 | `Email:SmtpServer` | Email service config | (optional) |
@@ -360,7 +361,7 @@ ItemShopHub.Blazor/              -> Blazor WASM client host
 | Issue | Cause | Solution |
 |-------|-------|---------|
 | Payment failures | Stripe configuration | Verify API keys and webhook endpoints |
-| AI responses unavailable | Missing GitHub Models key | Add valid PAT with `models:read` scope |
+| AI responses unavailable | Missing Azure OpenAI key | Add valid PAT with `models:read` scope |
 | Database errors | Migration issues | Run `dotnet ef database drop -f && dotnet ef database update` |
 | Cart persistence issues | Local storage problems | Clear browser data and restart |
 | Email notifications failing | SMTP configuration | Check email service settings |

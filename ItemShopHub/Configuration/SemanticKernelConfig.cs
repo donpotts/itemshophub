@@ -3,38 +3,35 @@ using Microsoft.SemanticKernel;
 using Microsoft.SemanticKernel.Connectors.OpenAI;
 using Microsoft.SemanticKernel.Embeddings;
 using Microsoft.SemanticKernel.ChatCompletion;
-using System.Net.Http.Headers;
-using System.Text;
-using System.Text.Json;
 
 namespace ItemShopHub.Configuration;
 
 public static class SemanticKernelConfig
 {
+    // Azure OpenAI. The previous GitHub Models endpoint (models.inference.ai.azure.com) has
+    // been retired. ChatDeployment/EmbeddingDeployment are Azure *deployment* names, not model
+    // ids — they are whatever you named them in the Azure portal.
     public static void AddSemanticKernel(this IServiceCollection services, IConfiguration config)
     {
-        var endpoint = config["GitHubAI:Endpoint"] ?? "https://models.inference.ai.azure.com";
-        var model = config["GitHubAI:ChatModel"] ?? "gpt-4o-mini";
-        var embeddingModel = config["GitHubAI:EmbeddingModel"] ?? "text-embedding-3-small";
-        var apiKey = config["GitHubAI:ApiKey"] ?? config["GITHUB_TOKEN"] ?? string.Empty;
+        var endpoint = config["AzureOpenAI:Endpoint"] ?? string.Empty;
+        var apiKey = config["AzureOpenAI:Key"] ?? config["AzureOpenAI:ApiKey"] ?? string.Empty;
+        var chatDeployment = config["AzureOpenAI:ChatDeployment"] ?? "gpt-5-mini";
+        var embeddingDeployment = config["AzureOpenAI:EmbeddingDeployment"] ?? "text-embedding-3-small";
 
         var builder = services.AddKernel();
 
-        if (!string.IsNullOrWhiteSpace(apiKey))
+        // Both are required — an endpoint without a key (or vice versa) can't talk to Azure,
+        // so fall back rather than failing at first use.
+        if (!string.IsNullOrWhiteSpace(apiKey) && !string.IsNullOrWhiteSpace(endpoint))
         {
-            builder.AddOpenAIChatCompletion(modelId: model, apiKey: apiKey, endpoint: new Uri(endpoint));
+            builder.AddAzureOpenAIChatCompletion(
+                deploymentName: chatDeployment, endpoint: endpoint, apiKey: apiKey);
 
-            services.AddHttpClient("GitHubModels", client =>
-            {
-                client.BaseAddress = new Uri(endpoint);
-                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
-                client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-            });
-            services.AddSingleton<ITextEmbeddingGenerationService>(sp =>
-            {
-                var httpClient = sp.GetRequiredService<IHttpClientFactory>().CreateClient("GitHubModels");
-                return new GitHubOpenAIEmbeddingService(httpClient, embeddingModel);
-            });
+            // SK's built-in Azure embedding connector replaces the hand-rolled HTTP client the
+            // GitHub Models path needed: Azure uses api-key headers and a versioned
+            // /openai/deployments/{name}/embeddings route, not a bare Bearer POST to /embeddings.
+            builder.AddAzureOpenAITextEmbeddingGeneration(
+                deploymentName: embeddingDeployment, endpoint: endpoint, apiKey: apiKey);
         }
         else
         {
@@ -70,51 +67,6 @@ public static class SemanticKernelConfig
         }
     }
 
-    // Custom embedding service using GitHub models endpoint (OpenAI-compatible)
-    private sealed class GitHubOpenAIEmbeddingService : ITextEmbeddingGenerationService
-    {
-        private readonly HttpClient _http;
-        private readonly string _model;
-        private static readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web);
-
-        public GitHubOpenAIEmbeddingService(HttpClient httpClient, string modelId)
-        {
-            _http = httpClient;
-            _model = modelId;
-        }
-
-        public string ModelId => _model;
-        public IReadOnlyDictionary<string, object?> Attributes { get; } = new Dictionary<string, object?>();
-
-        private sealed record EmbeddingRequest(string model, object input);
-        private sealed record EmbeddingData(float[] embedding);
-        private sealed record EmbeddingResponse(List<EmbeddingData> data);
-
-        public async Task<IList<ReadOnlyMemory<float>>> GenerateEmbeddingsAsync(
-            IList<string> data,
-            Kernel? kernel,
-            CancellationToken cancellationToken)
-        {
-            var reqPayload = new EmbeddingRequest(_model, data);
-            var json = JsonSerializer.Serialize(reqPayload, _jsonOptions);
-            using var content = new StringContent(json, Encoding.UTF8, "application/json");
-            using var resp = await _http.PostAsync("/embeddings", content, cancellationToken);
-            if (!resp.IsSuccessStatusCode)
-            {
-                var body = await resp.Content.ReadAsStringAsync(cancellationToken);
-                throw new HttpRequestException($"Embedding request failed: {(int)resp.StatusCode} {resp.ReasonPhrase} - {body}", null, resp.StatusCode);
-            }
-            await using var stream = await resp.Content.ReadAsStreamAsync(cancellationToken);
-            var parsed = await JsonSerializer.DeserializeAsync<EmbeddingResponse>(stream, _jsonOptions, cancellationToken) 
-                ?? throw new InvalidOperationException("Invalid embedding response");
-            IList<ReadOnlyMemory<float>> result = new List<ReadOnlyMemory<float>>(parsed.data.Count);
-            foreach (var d in parsed.data)
-            {
-                result.Add(new ReadOnlyMemory<float>(d.embedding));
-            }
-            return result;
-        }
-    }
 
     private sealed class NoOpChatCompletionService : IChatCompletionService
     {

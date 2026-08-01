@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-ItemShopHub is an AI-powered Blazor WebAssembly application demonstrating modern product catalog and chat functionality. The app showcases secure identity integration, AI product knowledge chat powered by GitHub Models, and comprehensive review system with star ratings.
+ItemShopHub is an AI-powered Blazor WebAssembly application demonstrating modern product catalog and chat functionality. The app showcases secure identity integration, AI product knowledge chat powered by Azure OpenAI, and comprehensive review system with star ratings.
 
 ## Architecture
 
@@ -19,7 +19,7 @@ ItemShopHub is an AI-powered Blazor WebAssembly application demonstrating modern
 - ASP.NET Core Identity for authentication
 - MudBlazor for UI components
 - OData for API queries with filtering/pagination
-- Semantic Kernel + GitHub Models for AI chat
+- Semantic Kernel + Azure OpenAI for AI chat
 - CSV import/export functionality across entities
 
 ## Common Commands
@@ -53,12 +53,13 @@ dotnet ef database drop -f && dotnet ef database update
 
 ### AI Configuration (Optional)
 ```bash
-# Configure GitHub Models API key for AI features
-dotnet user-secrets set "GitHubAI:ApiKey" "ghp_xxx" --project ItemShopHub
+# Configure Azure OpenAI API key for AI features
+dotnet user-secrets set "AzureOpenAI:Key" "<your-azure-openai-key>" --project ItemShopHub
+dotnet user-secrets set "AzureOpenAI:Endpoint" "https://<resource>.openai.azure.com/" --project ItemShopHub
 
 # Other AI settings
-dotnet user-secrets set "GitHubAI:ChatModel" "gpt-4o-mini" --project ItemShopHub
-dotnet user-secrets set "GitHubAI:EmbeddingModel" "text-embedding-3-small" --project ItemShopHub
+dotnet user-secrets set "AzureOpenAI:ChatDeployment" "gpt-5-mini" --project ItemShopHub
+dotnet user-secrets set "AzureOpenAI:EmbeddingDeployment" "text-embedding-3-small" --project ItemShopHub
 ```
 
 ### Testing & Development
