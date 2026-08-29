@@ -20,7 +20,7 @@ public class ServiceReviewController(ApplicationDbContext ctx, INotificationServ
     [EnableQuery]
     public ActionResult<IQueryable<ServiceReview>> Get()
     {
-        return Ok(ctx.ServiceReview.Include(x => x.Service));
+        return Ok(ctx.ServiceReview.AsNoTracking().Include(x => x.Service));
     }
 
     [HttpGet("{key}")]

@@ -23,7 +23,7 @@ public class FeatureController(ApplicationDbContext ctx) : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public ActionResult<IQueryable<Feature>> Get()
     {
-        return Ok(ctx.Feature.Include(x => x.Product));
+        return Ok(ctx.Feature.AsNoTracking().Include(x => x.Product));
     }
 
     [HttpGet("{key}")]

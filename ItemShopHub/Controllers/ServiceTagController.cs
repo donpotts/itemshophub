@@ -19,7 +19,7 @@ public class ServiceTagController(ApplicationDbContext ctx) : ControllerBase
     [EnableQuery]
     public ActionResult<IQueryable<ServiceTag>> Get()
     {
-        return Ok(ctx.ServiceTag.Include(x => x.Service));
+        return Ok(ctx.ServiceTag.AsNoTracking().Include(x => x.Service));
     }
 
     [HttpGet("{key}")]

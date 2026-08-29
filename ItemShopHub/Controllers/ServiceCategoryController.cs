@@ -23,7 +23,7 @@ public class ServiceCategoryController(ApplicationDbContext ctx) : ControllerBas
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public ActionResult<IQueryable<ServiceCategory>> Get()
     {
-        return Ok(ctx.ServiceCategory.Include(x => x.Service));
+        return Ok(ctx.ServiceCategory.AsNoTracking().Include(x => x.Service));
     }
 
     [HttpGet("{key}")]

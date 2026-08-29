@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.OData;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OData.ModelBuilder;
-using Microsoft.OpenApi.Models;
+using Scalar.AspNetCore;
 using System.Globalization;
 using System.Security.Claims;
 using System.Text.Json;
@@ -64,39 +64,11 @@ builder.Services.AddControllers()
     .AddOData(options => options.EnableQueryFeatures().AddRouteComponents("odata", modelBuilder.GetEdmModel()))
     .AddJsonOptions(options => options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
 
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(options =>
-{
-    options.SwaggerDoc("v1", new OpenApiInfo
-    {
-        Title = "ItemShopHub API",
-        Version = "v1"
-    });
-
-    options.AddSecurityDefinition("Bearer", new()
-    {
-        In = ParameterLocation.Header,
-        Name = "Authorization",
-        Type = SecuritySchemeType.Http,
-        Scheme = "Bearer"
-    });
-
-    options.AddSecurityRequirement(new()
-    {
-        {
-            new OpenApiSecurityScheme
-            {
-                Reference = new OpenApiReference
-                {
-                    Type = ReferenceType.SecurityScheme,
-                    Id = "Bearer"
-                }
-            },
-            Array.Empty<string>()
-        }
-    });
-});
+// Built-in OpenAPI rather than Swashbuckle. Swashbuckle 9 is compiled against
+// Microsoft.OpenApi 1.x, and .NET 10 brings 2.x, where the Models namespace no
+// longer exists - the two cannot both be satisfied. Every other .NET 10 app here
+// already documents itself this way and serves the UI through Scalar.
+builder.Services.AddOpenApi();
 
 builder.Services.AddCors(options =>
 {
@@ -204,8 +176,8 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    app.MapOpenApi();
+    app.MapScalarApiReference();
 }
 
 app.UseHttpsRedirection();

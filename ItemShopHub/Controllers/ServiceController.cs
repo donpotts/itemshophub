@@ -25,7 +25,7 @@ public class ServiceController(ApplicationDbContext ctx, IEmailNotificationServi
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public ActionResult<IQueryable<Service>> Get()
     {
-        return Ok(ctx.Service.Include(x => x.ServiceCategory).Include(x => x.ServiceCompany).Include(x => x.ServiceFeature).Include(x => x.ServiceTag).Include(x => x.ServiceReview));
+        return Ok(ctx.Service.AsNoTracking().Include(x => x.ServiceCategory).Include(x => x.ServiceCompany).Include(x => x.ServiceFeature).Include(x => x.ServiceTag).Include(x => x.ServiceReview));
     }
 
     [HttpGet("{key}")]

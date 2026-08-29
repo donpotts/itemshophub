@@ -23,7 +23,7 @@ public class ProductController(ApplicationDbContext ctx) : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public ActionResult<IQueryable<Product>> Get()
     {
-        return Ok(ctx.Product.Include(x => x.Category).Include(x => x.Brand).Include(x => x.Feature).Include(x => x.Tag).Include(x => x.ProductReview));
+        return Ok(ctx.Product.AsNoTracking().Include(x => x.Category).Include(x => x.Brand).Include(x => x.Feature).Include(x => x.Tag).Include(x => x.ProductReview));
     }
 
     [HttpGet("{key}")]

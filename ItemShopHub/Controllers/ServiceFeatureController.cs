@@ -19,7 +19,7 @@ public class ServiceFeatureController(ApplicationDbContext ctx) : ControllerBase
     [EnableQuery]
     public ActionResult<IQueryable<ServiceFeature>> Get()
     {
-        return Ok(ctx.ServiceFeature.Include(x => x.Service));
+        return Ok(ctx.ServiceFeature.AsNoTracking().Include(x => x.Service));
     }
 
     [HttpGet("{key}")]

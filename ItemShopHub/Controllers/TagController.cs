@@ -23,7 +23,7 @@ public class TagController(ApplicationDbContext ctx) : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public ActionResult<IQueryable<Tag>> Get()
     {
-        return Ok(ctx.Tag.Include(x => x.Product));
+        return Ok(ctx.Tag.AsNoTracking().Include(x => x.Product));
     }
 
     [HttpGet("{key}")]
