@@ -89,3 +89,15 @@ h1:focus {
         color: black !important;
     }
 }
+
+/* Readable text (2026-10-20): MudBlazor's default Primary/Success are under 3:1 on white/grey; wrap long cells so a grid fits the screen */
+.mud-button-text-primary, .mud-button-text.mud-button-root.mud-primary-text { color: #4338ca; }
+.mud-chip.mud-chip-filled.mud-chip-color-success { background-color: #0b7a3b; color: #fff; }
+.mud-table-cell { white-space: normal; overflow-wrap: normal; max-width: 340px; }
+/* Filled buttons: white text on bright teal/amber/blue is under 3:1 */
+.mud-button-filled.mud-button-filled-success { background-color: #0f766e !important; color: #fff !important; }
+.mud-button-filled.mud-button-filled-warning { background-color: #b45309 !important; color: #fff !important; }
+.mud-button-filled.mud-button-filled-info { background-color: #1565c0 !important; color: #fff !important; }
+/* Primary-coloured text: blend toward the theme's text colour so it clears 3:1 in both light and dark */
+.mud-button-text.mud-button-text-primary, .mud-primary-text { color: color-mix(in srgb, var(--mud-palette-primary) 45%, var(--mud-palette-text-primary)) !important; }
+.mud-button-filled.mud-button-filled-tertiary { background-color: #0f766e !important; color: #fff !important; }

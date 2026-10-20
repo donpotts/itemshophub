@@ -46,7 +46,7 @@
             </MudSelect>
         </MudItem>
         
-        <MudItem xs="6" md="1">
+        <MudItem xs="6" md="2">
             <MudNumericField @bind-Value="minPrice" 
                             Label="Min Price" 
                             Variant="Variant.Outlined"
@@ -54,7 +54,7 @@
                             T="decimal?" />
         </MudItem>
         
-        <MudItem xs="6" md="1">
+        <MudItem xs="6" md="2">
             <MudNumericField @bind-Value="maxPrice" 
                             Label="Max Price" 
                             Variant="Variant.Outlined"
@@ -62,8 +62,8 @@
                             T="decimal?" />
         </MudItem>
         
-        <MudItem xs="12" md="2">
-            <MudStack Spacing="2">
+        <MudItem xs="12" md="12">
+            <MudStack Row="true" Spacing="4" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
                 <MudSwitch @bind-Value="inStockOnly" Label="In Stock Only" Color="Color.Primary" />
                 <MudStack Row="true" Spacing="1" Justify="Justify.FlexStart">
                     <MudButton Variant="Variant.Filled" 
